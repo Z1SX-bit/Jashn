@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="logo.png"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jashn Birthday Reward</title>
-<style>@import url(https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap);:root{--a:#01411c;--bg:#f8fdf3;--on:#fff;--ink:#1a1c18}
+<style>@import url(https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap);:root{--b:#ffd166;--a:#01411c;--bg:#f8fdf3;--on:#fff;--ink:#1a1c18}
 
 body{margin:0;font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;justify-content:center;padding:20px}
 main{width:100%;max-width:400px;text-align:center;animation:up .5s ease-out}@keyframes up{from{opacity:0;transform:translateY(24px)}}
@@ -7,7 +7,7 @@ header{background:var(--a);color:var(--on);border-radius:28px;padding:22px}heade
 input:not([type=checkbox]),button{box-sizing:border-box;width:100%;font:inherit;margin:6px 0;padding:14px 18px;border-radius:16px;border:1px solid #b7c9ba;background:#fff}
 button{border:0;border-radius:28px;background:var(--a);color:var(--on);font-weight:600}label{display:block;text-align:left;margin-top:8px;color:var(--a);font-size:13px}
 .warn{background:#ffe9a8;border-radius:16px;padding:12px;font-size:13px;text-align:left}#card,#qr img,#qr canvas{animation:up .6s ease-out;margin:14px auto}[hidden]{display:none}
-header img{width:auto;max-width:120px;height:76px;object-fit:contain}</style></head><body><main><header><img src="logo.png" alt="Jashn logo"><h1 id="name">Jashn</h1><div id="offer"></div></header>
+header img{width:auto;max-width:120px;height:76px;object-fit:contain}header{border-bottom:8px solid var(--b)}#offer{color:var(--b);font-weight:600}</style></head><body><main><header><img src="logo.png" alt="Jashn logo"><h1 id="name">Jashn</h1><div id="offer"></div></header>
 <form id="f" hidden><input id="n" placeholder="Your name" required><input id="p" type="tel" placeholder="Mobile, e.g. 03001234567" pattern="(\+92|0092|92|0)3[0-9 \-]{9,11}" required>
 <label for="d">Date of birth</label><input id="d" type="date" required><p class="warn"><b>Use your REAL date of birth.</b> It is locked to your number and staff can ask for ID. A false date means no discount.</p><label><input type="checkbox" required> This is my own number and real date of birth, and the shop may send me a birthday message on WhatsApp</label><button>Get my birthday card</button></form>
 <img id="card" alt="Your birthday discount card" hidden style="width:100%;border-radius:20px"><a id="save" download="jashn-card.png" hidden><button type="button">Save card to phone</button></a>
@@ -29,11 +29,11 @@ rpc('cafe_info',{s:cafe}).then(c=>{
 }).catch(e=>$('out').textContent=e.message);
 const KEEP='jashn-'+cafe;
 const dark=c=>{const n=parseInt(c.slice(1),16);return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000<150};
-let A='#01411c',ON='#ffffff',LOGO=null;
+let A='#01411c',ON='#ffffff',LOGO=null,C2='#ffd166';
 function brand(c){
   A=c.accent||A; const bg=c.bg||'#f8fdf3'; ON=dark(A)?'#ffffff':'#111111';
   const set=(k,v)=>document.documentElement.style.setProperty(k,v);
-  set('--a',A);set('--bg',bg);set('--on',ON);set('--ink',dark(bg)?'#ffffff':'#1a1c18');
+  C2=c.accent2||(c.accent?ON:C2);set('--b',C2);set('--a',A);set('--bg',bg);set('--on',ON);set('--ink',dark(bg)?'#ffffff':'#1a1c18');
   document.title=c.name+' Birthday Card';
   if(c.logo){document.querySelector('header img').src=c.logo;LOGO=new Image();LOGO.src=c.logo}
 }
@@ -42,10 +42,10 @@ function draw(r){
   qr(r.code);
   const c=document.createElement('canvas'),x=c.getContext('2d'); const off=LOGO&&LOGO.width?150:0; c.width=720;c.height=1080+off;
   const g=x.createLinearGradient(0,0,720,1080+off); g.addColorStop(0,A);g.addColorStop(1,A); x.fillStyle=g;x.fillRect(0,0,720,1080+off);
-  if(off){x.fillStyle='#fff';x.fillRect(285,30,150,150);const k=Math.min(130/LOGO.width,130/LOGO.height),w=LOGO.width*k,h=LOGO.height*k;x.drawImage(LOGO,360-w/2,105-h/2,w,h);x.translate(0,off)}
+  if(off){const k=Math.min(130/LOGO.width,130/LOGO.height),w=LOGO.width*k,h=LOGO.height*k;x.drawImage(LOGO,360-w/2,105-h/2,w,h);x.translate(0,off)}
   x.textAlign='center';
   const line=(t,y,size,color)=>{x.fillStyle=color;x.font='bold '+size+'px sans-serif';x.fillText(t,360,y,660)};
-  line(r.cafe,100,56,ON); line('BIRTHDAY CARD',160,28,ON); line(r.name,260,48,ON); line(r.offer,330,34,ON);
+  line(r.cafe,100,56,ON); line('BIRTHDAY CARD',160,28,C2); line(r.name,260,48,ON); x.fillStyle=C2;x.fillRect(0,0,720,14); line(r.offer,330,34,C2);
   x.fillStyle='#fff';x.fillRect(180,390,360,360); x.drawImage($('qr').querySelector('canvas'),200,410,320,320);
   line(r.code,830,52,ON); line('Valid '+day(r.from)+' to '+day(r.to),920,32,ON); line('One use only. Show it to the staff.',980,26,ON);
   $('qr').innerHTML='';
