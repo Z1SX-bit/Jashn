@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="logo.png"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jashn Birthday Reward</title>
+<style>
+@import url(https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap);
+body{margin:0;font-family:Poppins,system-ui,sans-serif;background:#f8fdf3;color:#1a1c18;display:flex;justify-content:center;padding:20px}
+main{width:100%;max-width:400px;text-align:center;animation:up .5s ease-out}@keyframes up{from{opacity:0;transform:translateY(24px)}}
+header{background:#01411c;color:#fff;border-radius:28px;padding:22px}header img{width:76px}h1{margin:6px 0;font-size:26px}
+input:not([type=checkbox]),button{box-sizing:border-box;width:100%;font:inherit;margin:6px 0;padding:14px 18px;border-radius:16px;border:1px solid #b7c9ba;background:#fff}
+button{border:0;border-radius:28px;background:#01411c;color:#fff;font-weight:600}label{display:block;text-align:left;margin-top:8px;color:#01411c;font-size:13px}
+.warn{background:#ffe9a8;border-radius:16px;padding:12px;font-size:13px;text-align:left}#card,#qr img,#qr canvas{animation:up .6s ease-out;margin:14px auto}[hidden]{display:none}
+</style></head><body><main><header><img src="logo.png" alt="Jashn logo"><h1 id="name">Jashn</h1><div id="offer"></div></header>
+<form id="f" hidden><input id="n" placeholder="Your name" required><input id="p" type="tel" placeholder="Mobile, e.g. 03001234567" pattern="(\+92|0092|92|0)3[0-9 \-]{9,11}" required>
+<label for="d">Date of birth</label><input id="d" type="date" required><p class="warn"><b>Use your REAL date of birth.</b> It is locked to your number and staff can ask for ID. A false date means no discount.</p><label><input type="checkbox" required> This is my own number and real date of birth, and the shop may send me a birthday message on WhatsApp</label><button>Get my birthday card</button></form>
+<img id="card" alt="Your birthday discount card" hidden style="width:100%;border-radius:20px"><a id="save" download="jashn-card.png" hidden><button type="button">Save card to phone</button></a>
+<div id="qr"></div><p id="out" aria-live="polite"></p></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const SB='https://cmfojzfiptunjmmscmuu.supabase.co', KEY='sb_publishable_7gFZBKgT8CfBLq-_NwKLOQ_ZhbXa_ck';
+const $=id=>document.getElementById(id), q=new URLSearchParams(location.search), cafe=q.get('cafe');
+async function rpc(fn,body){
+  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json(); if(!r.ok) throw Error(j.message); return j;
+}
+const qr=t=>{$('qr').innerHTML='';new QRCode($('qr'),{text:t,width:220,height:220})};
+rpc('cafe_info',{s:cafe}).then(c=>{
+  if(!c){$('out').textContent='This link is not active.';return}
+  $('name').textContent=c.name; $('offer').textContent=c.offer;
+  if(q.has('poster')){q.delete('poster');qr(location.origin+location.pathname+'?'+q);$('out').textContent='Scan to claim your birthday discount'}
+  else{const w=localStorage.getItem(KEEP);if(w)get(JSON.parse(w));else $('f').hidden=false}
+}).catch(e=>$('out').textContent=e.message);
+const KEEP='jashn-'+cafe;
+const day=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function draw(r){
+  qr(r.code);
+  const c=document.createElement('canvas'),x=c.getContext('2d'); c.width=720;c.height=1080;
+  const g=x.createLinearGradient(0,0,720,1080); g.addColorStop(0,'#01411c');g.addColorStop(1,'#002410'); x.fillStyle=g;x.fillRect(0,0,720,1080);
+  x.textAlign='center';
+  const line=(t,y,size,color)=>{x.fillStyle=color;x.font='bold '+size+'px sans-serif';x.fillText(t,360,y,660)};
+  line(r.cafe,100,56,'#fff'); line('BIRTHDAY CARD',160,28,'#d9f2c7'); line(r.name,260,48,'#fff'); line(r.offer,330,34,'#d9f2c7');
+  x.fillStyle='#fff';x.fillRect(180,390,360,360); x.drawImage($('qr').querySelector('canvas'),200,410,320,320);
+  line(r.code,830,52,'#fff'); line('Valid '+day(r.from)+' to '+day(r.to),920,32,'#d9f2c7'); line('One use only. Show it to the staff.',980,26,'#d9f2c7');
+  $('qr').innerHTML='';
+  $('card').src=$('save').href=c.toDataURL('image/png'); $('card').hidden=$('save').hidden=false;
+}
+async function get(who){
+  $('out').textContent='Please wait...';
+  try{
+    const r=await rpc('claim',{s:cafe,...who});
+    localStorage.setItem(KEEP,JSON.stringify(who)); $('f').hidden=true; draw(r);
+    $('out').textContent=r.used?'This card has already been used.':'Save this card. It works only from '+day(r.from)+' to '+day(r.to)+'.';
+  }catch(x){$('out').textContent=x.message;$('f').hidden=false}
+}
+$('f').onsubmit=e=>{e.preventDefault();get({n:$('n').value,p:$('p').value,d:$('d').value})};
+</script></body></html>
