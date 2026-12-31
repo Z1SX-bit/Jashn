@@ -25,7 +25,7 @@ rpc('cafe_info',{s:cafe}).then(c=>{
   if(!c){$('out').textContent='This link is not active.';return}
   brand(c); $('name').textContent=c.name; $('offer').textContent=c.offer;
   if(q.has('poster')){q.delete('poster');poster(c,location.origin+location.pathname+'?'+q)}
-  else{const w=localStorage.getItem(KEEP);if(w)get(JSON.parse(w));else $('f').hidden=false}
+  else{const w=localStorage.getItem(KEEP);if(w)resume(JSON.parse(w));else $('f').hidden=false}
 }).catch(e=>$('out').textContent=e.message);
 const KEEP='jashn-'+cafe;
 const dark=c=>{const n=parseInt(c.slice(1),16);return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000<150};
@@ -60,6 +60,12 @@ function draw(r){
   line(r.code,830,52,ON); line('Valid '+day(r.from)+' to '+day(r.to),920,32,ON); line('One use only. Show it to the staff.',980,26,ON);
   $('qr').innerHTML='';
   $('card').src=$('save').href=c.toDataURL('image/png'); $('card').hidden=$('save').hidden=false;
+}
+async function resume(who){
+  try{
+    if(await rpc('still_customer',{s:cafe,p:who.p,d:who.d}))return get(who);
+    localStorage.removeItem(KEEP);$('f').hidden=false;
+  }catch(x){$('out').textContent=x.message}
 }
 async function get(who){
   $('out').textContent='Please wait...';
