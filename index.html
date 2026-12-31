@@ -24,7 +24,7 @@ const qr=t=>{$('qr').innerHTML='';new QRCode($('qr'),{text:t,width:220,height:22
 rpc('cafe_info',{s:cafe}).then(c=>{
   if(!c){$('out').textContent='This link is not active.';return}
   brand(c); $('name').textContent=c.name; $('offer').textContent=c.offer;
-  if(q.has('poster')){q.delete('poster');qr(location.origin+location.pathname+'?'+q);$('out').textContent='Scan to claim your birthday discount'}
+  if(q.has('poster')){q.delete('poster');poster(c,location.origin+location.pathname+'?'+q)}
   else{const w=localStorage.getItem(KEEP);if(w)get(JSON.parse(w));else $('f').hidden=false}
 }).catch(e=>$('out').textContent=e.message);
 const KEEP='jashn-'+cafe;
@@ -36,6 +36,16 @@ function brand(c){
   C2=c.accent2||(c.accent?ON:C2);set('--b',C2);set('--a',A);set('--bg',bg);set('--on',ON);set('--ink',dark(bg)?'#ffffff':'#1a1c18');
   document.title=c.name+' Birthday Card';
   if(c.logo){document.querySelector('header img').src=c.logo;LOGO=new Image();LOGO.src=c.logo}
+}
+function poster(c,url){
+  $('qr').innerHTML='';new QRCode($('qr'),{text:url,width:640,height:640,correctLevel:QRCode.CorrectLevel.M});
+  const k=document.createElement('canvas'),x=k.getContext('2d');k.width=800;k.height=1060;
+  x.fillStyle='#fff';x.fillRect(0,0,800,1060);x.textAlign='center';
+  x.fillStyle=A;x.fillRect(0,0,800,190);x.fillStyle=ON;x.font='bold 56px sans-serif';x.fillText(c.name,400,115,720);
+  x.drawImage($('qr').querySelector('canvas'),80,250,640,640);
+  x.fillStyle='#111';x.font='bold 36px sans-serif';x.fillText('Scan for your birthday gift',400,985,720);
+  $('qr').innerHTML='';$('card').src=$('save').href=k.toDataURL('image/png');$('save').download='jashn-poster.png';
+  $('save').firstElementChild.textContent='Save poster';$('card').hidden=$('save').hidden=false;
 }
 const day=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 function draw(r){
