@@ -8,7 +8,7 @@ input:not([type=checkbox]),button{box-sizing:border-box;width:100%;font:inherit;
 button{border:0;border-radius:28px;background:var(--a);color:var(--on);font-weight:600}label{display:block;text-align:left;margin-top:8px;color:var(--a);font-size:13px}
 .warn{background:#ffe9a8;border-radius:16px;padding:12px;font-size:13px;text-align:left}#card,#qr img,#qr canvas{animation:up .6s ease-out;margin:14px auto}[hidden]{display:none}
 header img{width:auto;max-width:120px;height:76px;object-fit:contain}header{border-bottom:8px solid var(--b)}#offer{color:var(--b);font-weight:600}</style></head><body><main><header><img src="logo.png" alt="Jashn logo"><h1 id="name">Jashn</h1><div id="offer"></div></header>
-<form id="f" hidden><input id="n" placeholder="Your name" required><input id="p" type="tel" placeholder="Mobile, e.g. 03001234567" pattern="(\+92|0092|92|0)3[0-9 \-]{9,11}" required>
+<form id="f" hidden><input id="n" placeholder="Your name (max 10 letters)" minlength="2" maxlength="10" required><input id="p" type="tel" placeholder="Mobile, e.g. 03001234567" pattern="(\+92|0092|92|0)3[0-9 \-]{9,11}" required>
 <label for="d">Date of birth</label><input id="d" type="date" required><p class="warn"><b>Use your REAL date of birth.</b> It is locked to your number and staff can ask for ID. A false date means no discount.</p><label><input type="checkbox" required> This is my own number and real date of birth, and the shop may send me a birthday message on WhatsApp</label><button>Get my birthday card</button></form>
 <img id="card" alt="Your birthday discount card" hidden style="width:100%;border-radius:20px"><a id="save" download="jashn-card.png" hidden><button type="button">Save card to phone</button></a>
 <div id="qr"></div><p id="out" aria-live="polite"></p></main>
@@ -70,7 +70,7 @@ async function resume(who){
 async function get(who){
   $('out').textContent='Please wait...';
   try{
-    const r=await rpc('claim',{s:cafe,...who});
+    const r=await rpc('claim',{s:cafe,...who,n:who.n.trim().slice(0,10).trim()});
     localStorage.setItem(KEEP,JSON.stringify(who)); $('f').hidden=true; draw(r);
     $('out').textContent=r.used?'This card has already been used.':'Save this card. It works only from '+day(r.from)+' to '+day(r.to)+'.';
   }catch(x){$('out').textContent=x.message;$('f').hidden=false}
